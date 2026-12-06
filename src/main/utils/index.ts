@@ -431,6 +431,11 @@ const pythonEnv = (extra: Record<string, string> = {}): Record<string, string> =
     base['PYTHONIOENCODING'] = 'utf-8'
   }
 
+  // Flatpak runtime's OpenSSL config loads a pkcs11 engine that segfaults pyarrow
+  if (process.env.FLATPAK_ID && !base['OPENSSL_CONF']) {
+    base['OPENSSL_CONF'] = '/dev/null'
+  }
+
   return base
 }
 
