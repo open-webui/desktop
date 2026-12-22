@@ -2,8 +2,6 @@ import * as fs from 'node:fs'
 import * as path from 'node:path'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
-import { pipeline } from 'node:stream/promises'
-import { createZstdDecompress } from 'node:zlib'
 import * as tar from 'tar'
 import log from 'electron-log'
 import { ManagedService, waitForReady } from '../process/managedService'
@@ -172,17 +170,8 @@ const prepareOllama = async (
         ],
         { signal, windowsHide: true }
       )
-    } else if (asset.name.endsWith('.tar.zst')) {
-      await pipeline(
-        fs.createReadStream(archive),
-        createZstdDecompress(),
-        tar.x({ cwd: staging, strict: true }),
-        { signal }
-      )
     } else {
-      await pipeline(fs.createReadStream(archive), tar.x({ cwd: staging, strict: true }), {
-        signal
-      })
+      await tar.x({ cwd: staging, strict: true, input: fs.createReadStream(archive, { signal }) })
     }
     signal.throwIfAborted()
     const binary = binaryIn(staging)
