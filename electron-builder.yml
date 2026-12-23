@@ -90,6 +90,10 @@ flatpak:
     - --talk-name=org.freedesktop.Notifications
     - --talk-name=org.freedesktop.portal.Desktop
 npmRebuild: true
+
+toolsets:
+  appimage: "1.0.2"
+
 publish:
   provider: github
   owner: open-webui
